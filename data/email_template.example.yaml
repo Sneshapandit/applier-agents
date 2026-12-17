@@ -1,0 +1,17 @@
+# Copy to data/email_template.yaml (kept out of git) and put your own facts in.
+# Proof lines must use only numbers that are in your resume. Tags say which role types each line suits.
+subject_suffix: "B.E. AI & DS (9.01 CGPA)"       # added to the subject only when it still fits in 60 characters
+degree_line: "I'm a B.E. graduate in AI & Data Science (CGPA 9.01/10)"
+value_statements:
+  ai: "build RAG pipelines and deep learning models that work in production"
+  data_eng: "build Python and SQL pipelines that clean and validate large datasets"
+  backend: "build Python services that connect to databases and APIs and stay reliable"
+  analyst: "turn large datasets into clear SQL analysis and dashboards"
+proofs:
+  - text: "1,000+ documents processed by a Python pipeline I built"
+    tags: [data_eng, backend, ai]
+  - text: "90% accuracy on an image classification project"
+    tags: [ai]
+closing_question: "Would you be open to a short call this week or next to see if I'm a fit?"
+followup_1: "Following up on my application for the {role} role{job_id}. I'm still very interested and happy to share anything else you need, such as code samples on GitHub or a short take-home task.\n\nIs the role still open?"
+followup_2: "One last note on the {role} role. If it's been filled, I'd be glad to be considered for similar {area} roles on your team."

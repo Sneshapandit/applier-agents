@@ -1,0 +1,68 @@
+{
+  "meta": {
+    "version": 1,
+    "last_updated": "",
+    "anti_hallucination_rule": "Only facts present in this file or portfolio_context.md may appear in generated resumes, cover letters, or emails. Only bullets with approved: true may be used."
+  },
+  "contact": {
+    "first_name": "",
+    "middle_name": "",
+    "last_name": "",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "linkedin_url": "",
+    "github_url": "",
+    "portfolio_url": "",
+    "headline": ""
+  },
+  "summary": "",
+  "years_of_experience": 0,
+  "skills": {
+    "languages": [],
+    "backend": [],
+    "frontend": [],
+    "databases": [],
+    "devops_cloud": [],
+    "ai_ml": [],
+    "tools": []
+  },
+  "experience": [
+    {
+      "id": "exp_1",
+      "company": "",
+      "title": "",
+      "location": "",
+      "start_date": "",
+      "end_date": "",
+      "bullets": [
+        { "id": "exp_1_b1", "text": "", "skills": [], "metrics": [], "approved": true }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj_1",
+      "name": "",
+      "repo_url": "",
+      "demo_url": "",
+      "tech_stack": [],
+      "bullets": [
+        { "id": "proj_1_b1", "text": "", "skills": [], "approved": true }
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu_1",
+      "institution": "",
+      "degree": "",
+      "field": "",
+      "start_date": "",
+      "end_date": "",
+      "details": []
+    }
+  ],
+  "achievements": [],
+  "certifications": []
+}

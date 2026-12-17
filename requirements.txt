@@ -1,0 +1,14 @@
+python-dotenv>=1.0
+PyYAML>=6.0
+pydantic>=2.7
+tenacity>=8.2
+playwright>=1.48
+ollama>=0.4
+google-genai>=1.0
+google-api-python-client>=2.140
+google-auth>=2.34
+google-auth-oauthlib>=1.2
+google-auth-httplib2>=0.2
+openpyxl>=3.1
+Jinja2>=3.1
+pytest>=8.0

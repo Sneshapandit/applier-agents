@@ -1,0 +1,30 @@
+# Secrets and sign-ins
+.env
+sessions/
+*credentials*.json
+*token*.json
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Personal data: trackers (recruiter emails), generated files, old copies
+tracker/
+outputs/
+archive/
+portfolio/
+env-ready.txt
+*.tgz
+
+# Her resume and its approved examples (contact details)
+data/master_resume.json
+data/portfolio_context.md
+data/master_resume_template.tex
+data/master_resume_template.backup-*.tex
+data/approved_examples/
+data/application_answers.yaml
+data/email_template.yaml
+trial/
+export/

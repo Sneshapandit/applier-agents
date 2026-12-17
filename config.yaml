@@ -1,0 +1,142 @@
+# Automated Job Application Agent â€” settings (no secrets here; secrets go in .env)
+
+run:
+  mode: "live"               # live: send every draft that passes the checks (others held) | approve: only what you mark Y | dry_run: send nothing
+  timezone: "Asia/Kolkata"
+  log_level: "INFO"
+
+search:
+  priority_roles: ["AI Engineer", "ML Engineer", "Machine Learning Engineer", "AI/ML", "GenAI", "Gen AI"]   # ranked above other roles
+  roles: ["AI/ML Engineer", "Data Engineer", "Software Developer", "Software Engineer", "SDE"]
+  locations: ["Pune", "Mumbai", "Hyderabad", "Bangalore", "Bengaluru", "Remote", "Hybrid"]
+  hiring_phrases: ["hiring", "looking for", "openings", "opening for", "vacancy"]   # post must contain one (checked in Python)
+  recency: "past-24h"        # past-24h | past-week
+  widen_if_fewer_than: 10    # if the last 24h gives fewer posts, also search up to max_age_days back (newest kept first)
+  max_age_days: 3
+  max_posts_per_run: 60
+  # One search per role per template. Plain 'hiring "<role>"' found mostly senior US contract roles,
+  # so searches lean towards early-career posts. Keep each query short: long OR lists return nothing.
+  query_templates: ['hiring "{role}" fresher', '"{role}" "0-2 years"']
+  max_queries_per_run: 12    # 6 roles ("AI/ML Engineer" counts as two) x 2 templates
+  action_delay_seconds: [4, 10]
+  stop_on_checkpoint: true
+  pause_after_checkpoints_in_7_days: 2
+
+matching:
+  min_match_score: 50        # apply only if score > this; highest scores first
+  weights: { skills: 50, projects_experience: 30, seniority: 20 }
+  ambiguous_band: [45, 60]   # local scores in this band go to the next provider
+  max_years_required: 2      # 0-2 years: skip posts asking for more years than this
+  skill_synonyms_file: "data/skill_synonyms.yaml"
+
+dedupe:
+  same_recruiter_cooldown_days: 30
+  max_applications_per_company_per_week: 1
+
+daily:
+  max_new_drafts: 5          # best new jobs drafted per daily run (each uses AI calls)
+  run_at: "09:30"            # time the Windows scheduled task starts (scripts\register_daily_task.ps1)
+
+site_jobs:
+  # Job sites are never browsed by a bot: only the job-alert emails they send to your Gmail are read.
+  min_match_score: 80        # only jobs at or above this go in tracker/apply_on_company_site.xlsx
+  max_scored_per_run: 30     # AI scoring calls per run (the rest wait for the next run)
+  max_prepared_per_run: 5    # tailored resume + cover letter per run, best match first
+  lookback_days: 3
+  alert_senders: ["naukri.com", "indeed.com", "foundit.in", "monsterindia.com", "instahyre.com", "wellfound.com",
+                  "jobalerts-noreply@linkedin.com", "jobs-listings@linkedin.com", "glassdoor.com", "cutshort.io",
+                  "hirist.tech", "internshala.com"]
+
+application_answers:         # Ready Answers defaults; your real ones are in data/application_answers.yaml (kept out of git)
+  total_experience: ""       # e.g. "Fresher (10 months of internships)"
+  notice_period: ""          # e.g. "Immediate"
+  current_ctc: ""
+  expected_ctc: ""
+  relocate: ""               # e.g. "Yes, to Pune, Mumbai, Hyderabad or Bangalore"
+
+followup:
+  window_days: 7             # first follow-up (about 5 business days), per the approved template
+  second_followup_days: 7    # final note this many days after the first
+  max_followups: 2
+
+email:
+  daily_send_limit: 20
+  send_delay_seconds: [45, 120]
+  attach_cover_letter: "always"   # always | when_requested | inline_only
+  summary_recipient: "${CANDIDATE_EMAIL}"
+
+paths:
+  master_resume: "data/master_resume.json"
+  portfolio_context: "data/portfolio_context.md"
+  resume_template: "templates/resume_template.html"
+  cover_letter_template: "templates/cover_letter_template.html"
+  summary_template: "templates/summary_email.html"
+  tracker_db: "tracker/applications.db"
+  tracker_xlsx: "tracker/applications.xlsx"
+  portal_sheet: "tracker/apply_on_company_site.xlsx"   # posts that say apply on the company site (no email)
+  shared_tracker: "~/OneDrive/Documents/Jobs Tracker.xlsx"   # her OneDrive sheet, kept in step with the tracker
+  budget_state: "tracker/budget_state.json"
+  resumes_dir: "outputs/resumes"
+  cover_letters_dir: "outputs/cover_letters"
+  drafts_dir: "outputs/drafts"
+  discovery_profile_dir: "sessions/apple_profile"
+  claude_workdir: "sessions/claude_workdir"
+  gmail_token_dir: "sessions/gmail_token"
+  lock_file: "tracker/run.lock"
+
+discovery_identity:
+  alias_env: "LINKEDIN_SCRAPER_ALIAS"
+  email_env: "LINKEDIN_SCRAPER_EMAIL"
+  password_env: "LINKEDIN_SCRAPER_PASSWORD"
+  cookie_env: "LINKEDIN_SCRAPER_LI_AT_COOKIE"
+  profile_url_env: "LINKEDIN_SCRAPER_PROFILE_URL"
+  viewport: { width: 1366, height: 768 }
+  headless: false            # a visible window is less likely to trigger checks
+  browser_channel: "chrome" # use installed Google Chrome (Playwright's bundled Chromium fails to start on this laptop); "" = bundled Chromium
+
+llm:
+  # auto: Qwen on an RTX 5050, Llama on any other computer. Or force: qwen | llama
+  local_model: "auto"
+  local_models:
+    qwen: "qwen3:4b-instruct-2507-q4_K_M"
+    llama_large: "llama3.1:8b"       # used when the GPU has >= llama_large_min_free_vram_gb free
+    llama_small: "llama3.2:3b"       # all other computers, including no NVIDIA GPU
+  qwen_gpu_match: "RTX 5050"
+  llama_large_min_free_vram_gb: 10
+
+  providers:
+    local:
+      type: "ollama"
+      base_url: "${OLLAMA_BASE_URL}"
+      num_ctx: 16384
+      temperature: 0.1
+      timeout_seconds: 120
+    claude_code:
+      type: "claude_code"
+      binary: "${CLAUDE_CODE_BINARY}"
+      working_dir: "sessions/claude_workdir"
+      extra_args: ["--tools", "", "--disallowedTools", "*", "--strict-mcp-config", "--max-turns", "1", "--no-session-persistence"]
+      allow_api_billing: false       # refuse to run if ANTHROPIC_API_KEY is set
+      timeout_seconds: 180
+      max_retries: 1
+    gemini:
+      type: "gemini_api"
+      model: "gemini-3.5-flash-lite"   # or gemini-3.8-flash
+      fallback_models: ["gemini-3.5-flash", "gemini-2.5-flash"]   # tried when the main model is busy (503)
+      api_key_env: "GEMINI_API_KEY"
+      timeout_seconds: 120
+
+  # Ordered list per task: the first provider that returns valid JSON wins.
+  routing:
+    parse_post:     ["gemini", "local", "claude_code"]   # Gemini first: llama3.2:3b on the GTX 1650 missed roles/years/locations
+    score_fit:      ["gemini", "local", "claude_code"]
+    tailor_resume:  ["claude_code", "gemini", "local"]
+    cover_letter:   ["claude_code", "gemini", "local"]
+    cold_email:     ["claude_code", "gemini", "local"]
+    follow_up:      ["claude_code", "gemini", "local"]
+    summary_email:  ["local", "gemini"]
+
+  budget:
+    daily_claude_calls: 25           # Pro plan: shares limits with your own chats
+    max_cloud_calls_per_application: 4
+    daily_gemini_tokens: 200000
