@@ -3,6 +3,10 @@ import json
 
 from core.models import ParsedJob
 from pipeline.draft import CoverLetter, ResultBullet, check_cover_letter, cover_letter_tex, cover_letter_text
+import pytest
+if not (Path(__file__).resolve().parents[1] / "data" / "master_resume.json").exists():
+    pytest.skip("needs your private data/master_resume.json", allow_module_level=True)
+
 
 ROOT = Path(__file__).resolve().parents[1]
 RESUME = json.loads((ROOT / "data" / "master_resume.json").read_text(encoding="utf-8"))

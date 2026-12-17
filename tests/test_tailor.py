@@ -3,6 +3,10 @@ import json
 
 from pipeline.tailor import SkillLine, TailoredResume, parse_template, render, style_fixes, validate
 from core.models import ParsedJob
+import pytest
+if not (Path(__file__).resolve().parents[1] / "data" / "master_resume.json").exists():
+    pytest.skip("needs your private data/master_resume.json", allow_module_level=True)
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = (ROOT / "data" / "master_resume_template.tex").read_text(encoding="utf-8")

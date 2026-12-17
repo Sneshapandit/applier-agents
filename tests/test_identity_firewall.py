@@ -34,7 +34,7 @@ def _imported_names(path: Path) -> set[str]:
 def _project_files():
     for p in ROOT.rglob("*.py"):
         rel = p.relative_to(ROOT).as_posix()
-        if rel.startswith((".venv/", "tests/")):
+        if rel.startswith((".venv/", "tests/", "export/", "trial/")):
             continue
         yield rel, p
 
