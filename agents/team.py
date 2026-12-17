@@ -128,7 +128,7 @@ class ReviewerAgent(Agent):
 
     def run(self, bb: Blackboard) -> str:
         from main import send_blockers
-        passed = held = 0
+        passed = held = waiting = 0
         for dr in bb.drafts:
             if bb.tracker.is_known_post(dr.post.post_url):
                 continue
@@ -149,10 +149,12 @@ class ReviewerAgent(Agent):
                 held += 1
                 bb.report.add("Held back (not sent)", f"{line}. Why: {'; '.join(dr.held)}", echo=False)
             else:
+                waiting += 1
                 bb.report.add("New drafts to approve", line, echo=False)
         if passed:
             bb.handoff(self.name, "Mailer", f"{passed} drafts passed every check")
-        return f"{passed} passed, {held} held back" + ("" if bb.auto else " (approve mode: waiting for your Y)")
+        note = "" if bb.auto else (" (sending is off this run)" if not bb.may_send else " (approve mode: waiting for your Y)")
+        return f"{passed} passed, {held} held back, {waiting} waiting for your Y{note}"
 
 
 class CompanySiteAgent(Agent):
